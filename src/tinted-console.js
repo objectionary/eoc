@@ -42,8 +42,6 @@ for (const level in levels) {
  * @param {String} level - The level to enable
  * @throws {Error} If the level is not one of the known ones
  */
-module.exports.levels = levels;
-
 module.exports.enable = function enable(level) {
   if (!Object.hasOwn(levels, level)) {
     throw new Error(`Unknown logging level: ${level}`);
@@ -56,3 +54,5 @@ module.exports.enable = function enable(level) {
     levels[levelOrder[i]] = true;
   }
 };
+
+module.exports.levels = levels;

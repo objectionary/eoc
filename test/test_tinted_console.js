@@ -67,4 +67,20 @@ describe('tinted-console', () => {
       'an unknown level must be reported, not quietly ignored'
     );
   });
+  it('enable("warn") valid level does not throw', () => {
+    const {enable} = require('../src/tinted-console');
+    assert.doesNotThrow(() => enable('warn'));
+  });
+  it('enable("error") valid level does not throw', () => {
+    const {enable} = require('../src/tinted-console');
+    assert.doesNotThrow(() => enable('error'));
+  });
+  it('levels object is exported for inspection', () => {
+    const m = require('../src/tinted-console');
+    assert.ok(m.levels, 'levels must be exported');
+    assert.ok(m.levels.debug !== undefined, 'levels.debug must exist');
+    assert.ok(m.levels.info !== undefined, 'levels.info must exist');
+    assert.ok(m.levels.warn !== undefined, 'levels.warn must exist');
+    assert.ok(m.levels.error !== undefined, 'levels.error must exist');
+  });
 });
