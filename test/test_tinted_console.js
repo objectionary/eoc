@@ -11,7 +11,6 @@ describe('tinted-console', () => {
     assert.doesNotThrow(() => console.warn('ok'));
   });
   it('leaves console.trace printing its stack', () => {
-    require('../src/tinted-console');
     const written = [];
     const original = process.stderr.write;
     process.stderr.write = (chunk) => {
@@ -58,6 +57,14 @@ describe('tinted-console', () => {
     assert.ok(
       written.join('').includes('hello from the test'),
       'an enabled level must print'
+    );
+  });
+  it('enable() throws for unknown level', () => {
+    const {enable} = require('../src/tinted-console');
+    assert.throws(
+      () => enable('nope'),
+      /Unknown logging level: nope/,
+      'an unknown level must be reported, not quietly ignored'
     );
   });
 });
