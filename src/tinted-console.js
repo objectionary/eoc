@@ -38,6 +38,7 @@ for (const level in levels) {
 
 /**
  * Enable this particular logging level, and every level above it.
+ * Level hierarchy: debug < info < warn < error
  * @param {String} level - The level to enable
  * @throws {Error} If the level is not one of the known ones
  */
@@ -45,10 +46,14 @@ module.exports.enable = function enable(level) {
   if (!Object.hasOwn(levels, level)) {
     throw new Error(`Unknown logging level: ${level}`);
   }
+  // Set all levels to disabled first, then enable from the specified level upward
   for (const key of Object.keys(levels)) {
-    levels[key] = true;
-    if (key === level) {
-      break;
-    }
+    levels[key] = false;
+  }
+  // Enable the specified level and all levels above it
+  const levelOrder = ['debug', 'info', 'warn', 'error'];
+  const startIdx = levelOrder.indexOf(level);
+  for (let i = startIdx; i < levelOrder.length; i++) {
+    levels[levelOrder[i]] = true;
   }
 };
