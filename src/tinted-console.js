@@ -46,8 +46,6 @@ module.exports.enable = function enable(level) {
   if (!Object.hasOwn(levels, level)) {
     throw new Error(`Unknown logging level: ${level}`);
   }
-  // Enable the specified level and every level above it.
-  // Levels below the specified level remain unchanged.
   const levelOrder = Object.keys(levels);
   const startIdx = levelOrder.indexOf(level);
   for (let i = startIdx; i < levelOrder.length; i++) {
