@@ -119,7 +119,7 @@ if ($env:MVNW_USERNAME -and $env:MVNW_PASSWORD) {
   $webclient.Credentials = New-Object System.Net.NetworkCredential($env:MVNW_USERNAME, $env:MVNW_PASSWORD)
 }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-foreach ($attempt in 1..3) {
+foreach ($attempt in 1..8) {
   try {
     $webclient.DownloadFile($distributionUrl, "$TMP_DOWNLOAD_DIR/$distributionUrlName") | Out-Null
     break
@@ -132,11 +132,11 @@ foreach ($attempt in 1..3) {
     if ($err.Response) {
       $status = [int]$err.Response.StatusCode
     }
-    if ($attempt -eq 3 -or ($status -ne 0 -and $status -ne 429 -and ($status -lt 500 -or $status -gt 599))) {
+    if ($attempt -eq 8 -or ($status -ne 0 -and $status -ne 429 -and ($status -lt 500 -or $status -gt 599))) {
       throw
     }
-    Write-Verbose "Download attempt $attempt failed ($($_.Exception.Message)), retrying in 5 seconds"
-    Start-Sleep -Seconds 5
+    Write-Verbose "Download attempt $attempt failed ($($_.Exception.Message)), retrying in 15 seconds"
+    Start-Sleep -Seconds 15
   }
 }
 
