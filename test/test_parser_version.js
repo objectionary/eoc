@@ -57,6 +57,30 @@ describe('parser-version', () => {
         parserVersion.value = cached;
       }
     });
+    it('answers without a version when Maven Central is unreachable', () => {
+      const cached = parserVersion.value;
+      parserVersion.value = '';
+      try {
+        const answered = parserVersion.get(() => {
+          throw new Error('connect ENETUNREACH');
+        });
+        assert.strictEqual(answered, '', 'a transport error must answer with no version, not throw');
+      } finally {
+        parserVersion.value = cached;
+      }
+    });
+    it('answers without a version when Maven Central returns a non-200 status', () => {
+      const cached = parserVersion.value;
+      parserVersion.value = '';
+      try {
+        const answered = parserVersion.get(
+          () => ({statusCode: 503, body: 'Service Unavailable'})
+        );
+        assert.strictEqual(answered, '', 'a non-200 status must answer with no version, not throw');
+      } finally {
+        parserVersion.value = cached;
+      }
+    });
     it('caches the version after first fetch', () => {
       const first = parserVersion.get();
       const second = parserVersion.get();
