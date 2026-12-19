@@ -196,14 +196,64 @@ elif set_java_home; then
   cat > "$javaSource" <<-END
   public class Downloader extends java.net.Authenticator
   {
+    private static final class PermanentDownloadException extends java.io.IOException
+    {
+      PermanentDownloadException( int status, String url )
+      {
+        super( "Server returned HTTP response code: " + status + " for URL: " + url );
+      }
+    }
+
     protected java.net.PasswordAuthentication getPasswordAuthentication()
     {
       return new java.net.PasswordAuthentication( System.getenv( "MVNW_USERNAME" ), System.getenv( "MVNW_PASSWORD" ).toCharArray() );
     }
+
+    private static void downloadOnce( String url, java.nio.file.Path target ) throws java.io.IOException
+    {
+      java.net.HttpURLConnection connection = ( java.net.HttpURLConnection ) new java.net.URL( url ).openConnection();
+      int status = connection.getResponseCode();
+      if ( status >= 200 && status < 300 )
+      {
+        java.nio.file.Files.copy( connection.getInputStream(), target );
+        return;
+      }
+      if ( status == 429 || ( status >= 500 && status <= 599 ) )
+      {
+        throw new java.io.IOException( "Server returned HTTP response code: " + status + " for URL: " + url );
+      }
+      throw new PermanentDownloadException( status, url );
+    }
+
     public static void main( String[] args ) throws Exception
     {
       setDefault( new Downloader() );
-      java.nio.file.Files.copy( new java.net.URL( args[0] ).openStream(), java.nio.file.Paths.get( args[1] ).toAbsolutePath().normalize() );
+      java.nio.file.Path target = java.nio.file.Paths.get( args[1] ).toAbsolutePath().normalize();
+      for ( int attempt = 1; ; attempt++ )
+      {
+        try
+        {
+          downloadOnce( args[0], target );
+          return;
+        }
+        catch ( PermanentDownloadException ex )
+        {
+          throw ex;
+        }
+        catch ( java.io.IOException ex )
+        {
+          if ( attempt == 3 )
+          {
+            throw ex;
+          }
+          target.toFile().delete();
+          if ( "true".equals( System.getenv( "MVNW_VERBOSE" ) ) )
+          {
+            System.err.println( "Download attempt " + attempt + " failed (" + ex.getMessage() + "), retrying in 5 seconds" );
+          }
+          Thread.sleep( 5000L );
+        }
+      }
     }
   }
 END
