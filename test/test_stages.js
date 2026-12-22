@@ -6,7 +6,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const {filled} = require('../src/stages');
+const {filled, located} = require('../src/stages');
 
 describe('stages', () => {
   it('accepts a stage directory with files of the expected type', () => {
@@ -35,6 +35,35 @@ describe('stages', () => {
       () => filled(home, '.java', 'transpile'),
       /no \.java files/,
       'a stage with only foreign files must be reported as empty'
+    );
+  });
+  it('locates a stage directory whatever its number is', () => {
+    const home = path.resolve('temp/test-stages/numbered');
+    fs.rmSync(home, {recursive: true, force: true});
+    fs.mkdirSync(path.resolve(home, '17-dealpha'), {recursive: true});
+    fs.mkdirSync(path.resolve(home, '16-pre-dealpha'), {recursive: true});
+    assert.strictEqual(
+      located(home, 'dealpha'),
+      path.resolve(home, '17-dealpha'),
+      'the numbered directory of the stage was not located'
+    );
+  });
+  it('rejects a target without the stage directory', () => {
+    assert.throws(
+      () => located(path.resolve('temp/test-stages/nowhere'), 'dealpha'),
+      /run "eoc dealpha" first/,
+      'a target without the stage was not rejected'
+    );
+  });
+  it('rejects a target where the stage directory is ambiguous', () => {
+    const home = path.resolve('temp/test-stages/ambiguous');
+    fs.rmSync(home, {recursive: true, force: true});
+    fs.mkdirSync(path.resolve(home, '05-dealpha'), {recursive: true});
+    fs.mkdirSync(path.resolve(home, '06-dealpha'), {recursive: true});
+    assert.throws(
+      () => located(home, 'dealpha'),
+      /05-dealpha, 06-dealpha/,
+      'a target with two directories of the stage was not rejected'
     );
   });
 });

@@ -17,9 +17,9 @@ function setup(name, content = eo, stray = []) {
   const target = path.resolve(home, 'target');
   fs.rmSync(home, {recursive: true, force: true});
   fs.mkdirSync(source, {recursive: true});
-  fs.mkdirSync(path.resolve(target, '01-parse'), {recursive: true});
   for (const xmir of stray) {
-    fs.writeFileSync(path.resolve(target, '01-parse', xmir), '<object/>');
+    fs.mkdirSync(path.resolve(target, '05-dealpha'), {recursive: true});
+    fs.writeFileSync(path.resolve(target, '05-dealpha', xmir), '<object/>');
   }
   fs.writeFileSync(path.resolve(source, 'simple.eo'), content);
   runSync([
@@ -108,11 +108,31 @@ describe('normalize', () => {
     assert(normalized.length > 0, 'Normalized .eo file must not be empty');
     done();
   });
+  it('normalizes a program with numbers and prints names of arguments', () => {
+    const {source} = setup('numbers', [
+      '[x n] > simple',
+      '  if. > @',
+      '    n.eq 0',
+      '    1',
+      '    x.times',
+      '      simple x (n.minus 1)',
+      '',
+      '  eq. ++> can-cube-two',
+      '    simple 2 3',
+      '    8',
+      '',
+    ].join('\n'));
+    assert.match(
+      fs.readFileSync(path.resolve(source, 'simple.eo'), 'utf8'),
+      /2:x\s+3:n/,
+      'Positional arguments were not replaced with named ones in the sources'
+    );
+  });
   it('does not print objects that have no source into the sources', done => {
     const {source} = setup('pulled', eo, ['bytes.xmir']);
     assert.deepStrictEqual(
       fs.readdirSync(source), ['simple.eo'],
-      'An XMIR left in 01-parse by a previous build must not land in the sources'
+      'An XMIR left in 05-dealpha by a previous build must not land in the sources'
     );
     done();
   });
