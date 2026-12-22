@@ -7,6 +7,7 @@
 const tinted = require('./tinted-console');
 const {program, InvalidArgumentError} = require('commander');
 const demand = require('./demand');
+const semver = require('semver');
 const {engines} = require('../package.json');
 
 /**
@@ -150,7 +151,19 @@ program
   .option('--easy', 'Ignore "warnings" and only fail if there are "errors" or "critical" errors')
   .option('--blind', 'Disable linting')
   .option('--home-tag <version>', 'Git tag in objectionary/home to compile against', tag)
-  .option('--parser <version>', 'Set the version of EO parser to use', parser)
+  .option(
+    '--parser <version>',
+    'Set the version of EO parser to use',
+    (value) => {
+      if (!value.endsWith('-SNAPSHOT') && semver.valid(value) === null) {
+        throw new InvalidArgumentError(
+          `Invalid --parser option value '${value}': expected a valid semver version or one ending with -SNAPSHOT`
+        );
+      }
+      return value;
+    },
+    parser
+  )
   .option('--lints <version>', 'Set the version of EO lints to use')
   .option('--latest', 'Use the latest parser version from Maven Central')
   .option('--alone', 'Just run a single command without dependencies')
