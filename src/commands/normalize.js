@@ -9,6 +9,7 @@ const {execFileSync} = require('child_process');
 const {mvnw, flags} = require('../mvnw');
 const {elapsed} = require('../elapsed');
 const {findFiles, saveFile, copyDir} = require('../files');
+const {located} = require('../stages');
 const relative = require('relative');
 const PHINO_TIMEOUT_MS = 3000;
 
@@ -36,7 +37,7 @@ function verifyPhino(execute = execFileSync) {
 
 /**
  * Command to normalize .EO files via phi-calculus using phino.
- * Runs parse, converts XMIR → .phi → normalize → .phi → XMIR → .eo.
+ * Takes XMIR with named arguments, converts XMIR → .phi → normalize → .phi → XMIR → .eo.
  * Original .eo files are saved to .eoc/before-normalize/ for debugging.
  * Fails if phino is not installed.
  * @param {Object} opts - All options
@@ -56,17 +57,17 @@ module.exports = function(opts) {
     copyDir(
       sources, path.join(target, 'before-normalize'), '.eo', target, new Set(), target
     );
-    const parsed = path.join(target, '01-parse');
+    const named = located(target, 'dealpha');
     const normed = path.join(target, 'xmir-normalized');
     fs.rmSync(normed, {recursive: true, force: true});
-    const xmirs = findFiles(parsed, '.xmir').filter(
+    const xmirs = findFiles(named, '.xmir').filter(
       (xmir) => fs.existsSync(
-        path.join(sources, path.relative(parsed, xmir).replace(/\.xmir$/, '.eo'))
+        path.join(sources, path.relative(named, xmir).replace(/\.xmir$/, '.eo'))
       )
     );
     console.debug('Found %d XMIR file(s) to normalize', xmirs.length);
     for (const xmir of xmirs) {
-      const rel = path.relative(parsed, xmir);
+      const rel = path.relative(named, xmir);
       console.debug('Normalizing %s', rel);
       const ts = Date.now();
       let out;
@@ -86,8 +87,8 @@ module.exports = function(opts) {
       ['eo:print']
         .concat(flags(opts))
         .concat([
-          `-Deo.printSourcesDir=${normed}`,
-          `-Deo.printOutputDir=${sources}`,
+          `-Deo.print.sources=${normed}`,
+          `-Deo.print.output=${sources}`,
         ]),
       opts.target, opts.batch
     );

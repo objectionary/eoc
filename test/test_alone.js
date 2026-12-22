@@ -28,14 +28,24 @@ const runStubbed = function(args) {
 };
 
 describe('--alone', () => {
-  ['latex', 'normalize'].forEach((command) => {
+  ['latex', 'normalize', 'dealpha'].forEach((command) => {
     it(`runs ${command} without the pipeline`, () => {
       const stdout = runStubbed(['--alone', command]);
       assert.ok(!stdout.includes('eo:register'), stdout);
       assert.ok(!stdout.includes('eo:parse'), stdout);
+      assert.ok(!stdout.includes('eo:assemble'), stdout);
     });
     it(`runs the pipeline for ${command} without the option`, () => {
       assert.ok(runStubbed([command]).includes('eo:register'));
+    });
+  });
+  ['normalize', 'dealpha'].forEach((command) => {
+    it(`names positional arguments after assembling for ${command}`, () => {
+      assert.match(
+        runStubbed([command]),
+        /"eo:register","eo:assemble","eo:infer","eo:dealpha"/,
+        `Goals of ${command} dont name positional arguments`
+      );
     });
   });
 });

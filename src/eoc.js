@@ -24,6 +24,7 @@ const common = {
   assemble: require('./commands/assemble'),
   audit: require('./commands/audit'),
   clean: require('./commands/clean'),
+  dealpha: require('./commands/dealpha'),
   foreign: require('./commands/foreign'),
   parse: require('./commands/parse'),
   print: require('./commands/print'),
@@ -231,6 +232,18 @@ program.command('assemble')
       await pipe()(coms(), ['register', 'assemble'], program.opts());
     } else {
       await coms().assemble(program.opts());
+    }
+  });
+
+program.command('dealpha')
+  .description('Replace positional arguments in XMIR files with named ones')
+  .action(async (str, opts) => {
+    pin(program.opts());
+    clear(str);
+    if (program.opts().alone === undefined) {
+      await pipe()(coms(), ['register', 'assemble', 'dealpha'], program.opts());
+    } else {
+      await coms().dealpha(program.opts());
     }
   });
 
@@ -449,7 +462,7 @@ program.command('normalize')
     pin(program.opts());
     clear(str);
     if (program.opts().alone === undefined) {
-      await pipe()(coms(), ['register', 'parse'], program.opts());
+      await pipe()(coms(), ['register', 'assemble', 'dealpha'], program.opts());
     }
     await coms().normalize(program.opts());
   });

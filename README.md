@@ -127,6 +127,7 @@ You can also do many other things with `eoc` commands
 * `register` Register all visible EO source files
 * `parse` Parse EO files into XMIR
 * `assemble` Parse EO files into XMIR and join them with required dependencies
+* `dealpha` Replace positional arguments in XMIR files with named ones
 * `print` Generate EO files from XMIR files
 * `lint` Lint XMIR files and fail if any issues inside
 * `resolve` Resolve all the dependencies required for compilation
