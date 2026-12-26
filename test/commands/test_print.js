@@ -82,4 +82,49 @@ describe('print', () => {
       `Expected --update-snapshots option to be included in the command when requested:\n ${stdout}`);
     done();
   });
+  it('prints from the default input directory the pipeline produces', (done) => {
+    const home = path.resolve('temp/test-print/default-input');
+    fs.rmSync(home, {recursive: true, force: true});
+    fs.mkdirSync(path.resolve(home, 'src'), {recursive: true});
+    fs.writeFileSync(
+      path.resolve(home, 'src/simple.eo'),
+      '# sample\n\n[] > simple\n'
+    );
+    runSync([
+      'parse',
+      '--verbose',
+      `--parser=${parserVersion}`,
+      `--home-tag=${homeTag}`,
+      '-s', path.resolve(home, 'src'),
+      '-t', path.resolve(home, 'target'),
+    ]);
+    assertFilesExist(
+      'parse run', home,
+      [
+        'target/01-parse/simple.xmir',
+      ]
+    );
+    const stdout = runSync([
+      'print',
+      '--verbose',
+      `--parser=${parserVersion}`,
+      `--home-tag=${homeTag}`,
+      '--print-output=output',
+      '-t', path.resolve(home, 'target'),
+    ]);
+    assertFilesExist(
+      stdout, home,
+      [
+        'target/output/simple.eo',
+      ]
+    );
+    const eo = fs.readFileSync(
+      path.resolve(home, 'target/output/simple.eo'),
+      'utf8'
+    );
+    assert(
+      eo.trim().length > 0,
+      `EO output at target/output/simple.eo is empty:\n ${stdout}`);
+    done();
+  });
 });

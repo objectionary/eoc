@@ -7,6 +7,7 @@ const rel = require('relative');
 const path = require('path');
 const {mvnw, flags} = require('../mvnw');
 const {elapsed} = require('../elapsed');
+const {filled} = require('../stages');
 
 /**
  * Command to convert .XMIR files into .EO files.
@@ -19,6 +20,7 @@ module.exports = function(opts) {
   const output = path.resolve(opts.target, opts.printOutput);
   console.debug('Writing to %s', rel(output));
   return elapsed(async (tracked) => {
+    filled(input, '.xmir', 'parse');
     const r = await mvnw(
       ['eo:print']
         .concat(flags(opts))
