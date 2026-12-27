@@ -272,6 +272,7 @@ module.exports = function(opts) {
       }
       const packages_info = new Map();
       const all_xmir_htmls = [];
+      const root_names = [];
       const xmirs = findFiles(input, '.xmir').sort();
       const object_pages = new Map();
       const object_candidates = [];
@@ -322,7 +323,9 @@ module.exports = function(opts) {
         const page = object_pages.get(xmir);
         safeWriteFile(opts.target, page, wrapHtml(name, xmir_html, cssLink(page, css)));
         const package_dir = path.dirname(relative);
-        if (package_dir !== '.') {
+        if (package_dir === '.') {
+          root_names.push(name);
+        } else {
           const package_name = package_dir.split(path.sep).join('.');
           const html_package = package_pages.get(package_name);
           if (!packages_info.has(package_name)) {
@@ -350,6 +353,9 @@ module.exports = function(opts) {
         '<?xml version="1.0" encoding="UTF-8"?>',
         `<eodoc packages="${packages_info.size}" objects="${xmirs.length}">`
       ];
+      for (const name of root_names) {
+        lines.push(`  <object name="${xmlEscape(name)}"/>`);
+      }
       for (const [pkg, info] of packages_info) {
         lines.push(`  <package name="${xmlEscape(pkg)}">`);
         for (const obj of info.names) {

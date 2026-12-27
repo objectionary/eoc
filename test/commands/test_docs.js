@@ -272,6 +272,22 @@ describe('docs', () => {
     );
   });
   /**
+   * Tests that the summary lists root objects as well as packaged objects.
+   */
+  it('lists root objects without introducing a fake package', async () => {
+    fs.writeFileSync(path.join(parsed, 'root.xmir'), '<program name="root" />');
+    fs.mkdirSync(path.join(parsed, 'pkg'), {recursive: true});
+    fs.writeFileSync(path.join(parsed, 'pkg', 'nested.xmir'), '<program name="nested" />');
+    await generateDocs({target: home});
+    const summary = fs.readFileSync(path.join(docs, 'summary.xml'), 'utf-8');
+    assert(summary.includes('<eodoc packages="1" objects="2">'), summary);
+    assert(summary.includes('  <object name="root"/>'), summary);
+    assert(summary.includes('<package name="pkg">'), summary);
+    assert(summary.includes('    <object name="nested"/>'), summary);
+    assert(!summary.includes('<package name=".">'), summary);
+    assert(!fs.existsSync(path.join(docs, 'package_..html')));
+  });
+  /**
    * Tests that the 'docs' command reports the real summary path, rather
    * than the literal "%s" left over by a printf-style call.
    * @return {Promise} of the docs command, resolved to its summary message
