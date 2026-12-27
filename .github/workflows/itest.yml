@@ -36,6 +36,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: ${{ matrix.java }}
+          cache: maven
       - run: npm install
       - shell: bash
         run: |
