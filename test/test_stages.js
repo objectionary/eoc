@@ -55,6 +55,28 @@ describe('stages', () => {
       'a target without the stage was not rejected'
     );
   });
+  it('ignores a regular file with a matching stage name', () => {
+    const home = path.resolve('temp/test-stages/regular-file');
+    fs.rmSync(home, {recursive: true, force: true});
+    fs.mkdirSync(path.resolve(home, '17-dealpha'), {recursive: true});
+    fs.writeFileSync(path.resolve(home, '16-dealpha'), 'not a directory');
+    assert.strictEqual(
+      located(home, 'dealpha'),
+      path.resolve(home, '17-dealpha'),
+      'a regular file must not make the directory ambiguous'
+    );
+  });
+  it('rejects a matching stage name that belongs only to a file', () => {
+    const home = path.resolve('temp/test-stages/file-only');
+    fs.rmSync(home, {recursive: true, force: true});
+    fs.mkdirSync(home, {recursive: true});
+    fs.writeFileSync(path.resolve(home, '17-dealpha'), 'not a directory');
+    assert.throws(
+      () => located(home, 'dealpha'),
+      /run "eoc dealpha" first/,
+      'a regular file cannot represent a stage directory'
+    );
+  });
   it('rejects a target where the stage directory is ambiguous', () => {
     const home = path.resolve('temp/test-stages/ambiguous');
     fs.rmSync(home, {recursive: true, force: true});
