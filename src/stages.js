@@ -31,10 +31,13 @@ module.exports.filled = function(dir, ext, command) {
  */
 module.exports.located = function(target, command) {
   const dirs = fs.existsSync(target) ?
-    fs.readdirSync(target).filter((dir) =>
-      dir.replace(/^\d+-/, '') === command &&
-      fs.statSync(path.join(target, dir), {throwIfNoEntry: false})?.isDirectory()
-    ) : [];
+    fs.readdirSync(target).filter((dir) => {
+      if (dir.replace(/^\d+-/, '') !== command) {
+        return false;
+      }
+      const stat = fs.statSync(path.join(target, dir), {throwIfNoEntry: false});
+      return stat !== undefined && stat.isDirectory();
+    }) : [];
   if (dirs.length === 0) {
     throw new Error(
       `There is no "${command}" stage in ${rel(target)}, run "eoc ${command}" first`
