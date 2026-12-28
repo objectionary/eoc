@@ -55,5 +55,9 @@ function goals(opts) {
 }
 
 function extras(opts) {
-  return [`-Deo.failOnWarning=${opts.easy ? 'false' : 'true'}`];
+  const strict = opts.easy ? 'false' : 'true';
+  return [
+    `-Deo.failOnWarning=${strict}`,
+    `-Deo.lint.strict=${strict}`,
+  ];
 }

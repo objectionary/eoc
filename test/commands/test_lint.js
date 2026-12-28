@@ -16,6 +16,19 @@ const simple = [
   '+unlint unit-test-missing', '+version 0.0.0', '', '[x] > simple', ''
 ].join('\n');
 
+const warning = [
+  '# The app.',
+  '',
+  '+architect me@example.com',
+  '+home https://example.com',
+  '+package foo',
+  '+version 0.0.1',
+  '',
+  '[] > app',
+  '  "hello" > @',
+  ''
+].join('\n');
+
 describe('lint', () => {
   it('picks a goal for a version semver cannot parse', () => {
     for (const parser of ['0.57', '1.0-rc1', '0.57.3.1', 'latest', '']) {
@@ -34,9 +47,19 @@ describe('lint', () => {
   it('picks the verifying goal for an older parser', () => {
     assert.deepEqual(lint.goals({parser: '0.44.0'}), ['eo:verify']);
   });
-  it('extras returns failOnWarning flag', (done) => {
-    assert.deepEqual(lint.extras({easy: false}), ['-Deo.failOnWarning=true']);
-    assert.deepEqual(lint.extras({easy: true}), ['-Deo.failOnWarning=false']);
+  it('extras returns both failOnWarning and lint.strict flags', (done) => {
+    assert.deepEqual(
+      lint.extras({easy: false}),
+      ['-Deo.failOnWarning=true', '-Deo.lint.strict=true']
+    );
+    assert.deepEqual(
+      lint.extras({easy: true}),
+      ['-Deo.failOnWarning=false', '-Deo.lint.strict=false']
+    );
+    assert.deepEqual(
+      lint.extras({}),
+      ['-Deo.failOnWarning=true', '-Deo.lint.strict=true']
+    );
     done();
   });
   before(weAreOnline);
@@ -67,6 +90,46 @@ describe('lint', () => {
       ]
     );
     assert(!fs.existsSync(path.resolve('../../mvnw/target')));
+    done();
+  });
+  it('ignores warnings when --easy is provided', (done) => {
+    const home = path.resolve('temp/test-lint/warnings');
+    fs.rmSync(home, {recursive: true, force: true});
+    fs.mkdirSync(path.resolve(home, 'src/foo'), {recursive: true});
+    fs.writeFileSync(path.resolve(home, 'src/foo/app.eo'), warning);
+    const strict = runOutput([
+      'lint',
+      `--parser=${parserVersion}`,
+      `--home-tag=${homeTag}`,
+      '-s', path.resolve(home, 'src'),
+      '-t', path.resolve(home, 'target-strict'),
+    ]);
+    assert.notEqual(
+      strict.status,
+      0,
+      'lint without --easy must fail on a program with warnings'
+    );
+    const stdout = runSync([
+      'lint',
+      '--verbose',
+      '--easy',
+      '--track-transformation-steps',
+      `--parser=${parserVersion}`,
+      `--home-tag=${homeTag}`,
+      '-s', path.resolve(home, 'src'),
+      '-t', path.resolve(home, 'target-easy'),
+    ]);
+    const linted = fs.readdirSync(path.resolve(home, 'target-easy')).find(
+      (dir) => /^\d+-lint$/.test(dir)
+    );
+    assert.ok(linted, 'the numbered -lint directory must exist in the target');
+    assertFilesExist(
+      stdout, home,
+      [
+        'target-easy/01-parse/foo/app.xmir',
+        `target-easy/${linted}/foo/app.xmir`,
+      ]
+    );
     done();
   });
   it('avoid linting if --blind option is provided', (done) => {

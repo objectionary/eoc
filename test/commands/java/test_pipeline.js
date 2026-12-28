@@ -4,6 +4,7 @@
  */
 const assert = require('assert');
 const path = require('path');
+const lint = require('../../../src/commands/lint');
 const pipeline = require('../../../src/commands/java/pipeline');
 
 describe('java/pipeline', () => {
@@ -37,26 +38,36 @@ describe('java/pipeline', () => {
       ]
     );
   });
-  it('resolves dynamic goals for lint', async () => {
-    const coms = {
-      lint: {
-        goals: (opts) => opts.newParser ? ['eo:lint'] : ['eo:verify'],
-        extras: (opts) => [`-Deo.failOnWarning=${opts.easy ? 'false' : 'true'}`],
-      },
-    };
+  it('resolves dynamic goals and extras for lint', async () => {
     const calls = [];
     const maven = function maven(command) {
       calls.push(command);
-    }
+    };
     const opts = {
       sources: '.',
       target: 'lint-target-dir',
-      newParser: true,
+      parser: '0.63.6-SNAPSHOT',
       easy: true,
     };
-    await pipeline(coms, ['lint'], opts, maven)
+    await pipeline({lint}, ['lint'], opts, maven);
     assert(calls[0].includes('eo:lint'));
     assert(calls[0].includes('-Deo.failOnWarning=false'));
+    assert(calls[0].includes('-Deo.lint.strict=false'));
+  });
+  it('passes strict lint flags by default in the pipeline', async () => {
+    const calls = [];
+    const maven = function maven(command) {
+      calls.push(command);
+    };
+    const opts = {
+      sources: '.',
+      target: 'lint-target-dir',
+      parser: '0.63.6-SNAPSHOT',
+    };
+    await pipeline({lint}, ['lint'], opts, maven);
+    assert(calls[0].includes('eo:lint'));
+    assert(calls[0].includes('-Deo.failOnWarning=true'));
+    assert(calls[0].includes('-Deo.lint.strict=true'));
   });
   it('uses multiple goals from single command', async () => {
     const coms = {
