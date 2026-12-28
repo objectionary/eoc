@@ -4,7 +4,7 @@
 #
 
 require "language/node"
-class EolangAT0360 < Formula
+class EolangAT0352 < Formula
   desc "Command-line Tool-Kit"
   homepage "https://github.com/objectionary/eoc"
   url "https://github.com/objectionary/eoc/archive/refs/tags/0.35.2.tar.gz"
