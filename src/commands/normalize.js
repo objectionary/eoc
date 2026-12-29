@@ -65,6 +65,11 @@ module.exports = function(opts) {
         path.join(sources, path.relative(named, xmir).replace(/\.xmir$/, '.eo'))
       )
     );
+    if (xmirs.length === 0) {
+      throw new Error(
+        `There are no .xmir files to normalize in ${relative(named)}, run "eoc dealpha" first`
+      );
+    }
     console.debug('Found %d XMIR file(s) to normalize', xmirs.length);
     for (const xmir of xmirs) {
       const rel = path.relative(named, xmir);

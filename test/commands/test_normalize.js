@@ -137,3 +137,68 @@ describe('normalize', () => {
     done();
   });
 });
+
+describe('normalize with nothing to normalize', () => {
+  const home = path.resolve('temp/test-normalize-empty');
+  /**
+   * Run eoc normalize with Maven replaced by the stub and a stand-in phino
+   * on PATH, so the run never leaves the machine.
+   * @param {String} target - Target directory with a stale dealpha stage
+   * @return {Object} Stdout, stderr and exit status of the run
+   */
+  const run = (target) => {
+    const bin = path.resolve(home, 'fake-bin');
+    fs.mkdirSync(bin, {recursive: true});
+    if (process.platform === 'win32') {
+      fs.copyFileSync(process.execPath, path.join(bin, 'phino.exe'));
+    } else {
+      const fake = path.join(bin, 'phino');
+      fs.writeFileSync(fake, '#!/bin/sh\nexit 0\n');
+      fs.chmodSync(fake, 0o755);
+    }
+    const {spawnSync} = require('child_process');
+    return spawnSync(
+      'node',
+      [
+        '-r', path.resolve(__dirname, '../stubs/mvnw.cjs'),
+        path.resolve(__dirname, '../../src/eoc.js'), '--batch',
+        '--alone', 'normalize',
+        '-s', path.resolve(home, 'src'),
+        '-t', target,
+      ],
+      {
+        encoding: 'utf-8',
+        windowsHide: true,
+        timeout: 120000,
+        env: {...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`},
+      }
+    );
+  };
+  beforeEach(() => {
+    fs.rmSync(home, {recursive: true, force: true});
+    fs.mkdirSync(path.resolve(home, 'src'), {recursive: true});
+    fs.writeFileSync(path.resolve(home, 'src/simple.eo'), eo);
+  });
+  /**
+   * Tests that a dealpha stage without XMIRs matching the sources fails the
+   * command instead of reporting success about nothing.
+   */
+  it('fails with a direction when the stage left nothing to normalize', () => {
+    const target = path.resolve(home, 'target');
+    fs.mkdirSync(path.resolve(target, '05-dealpha'), {recursive: true});
+    fs.writeFileSync(path.resolve(target, '05-dealpha', 'bytes.xmir'), '<object/>');
+    const out = run(target);
+    assert.notStrictEqual(
+      out.status, 0,
+      `normalize must not report success when no file was normalized: ${out.stdout}`
+    );
+    assert.match(
+      out.stderr, /no \.xmir files to normalize/i,
+      `the error must name the empty input: ${out.stderr}`
+    );
+    assert.match(
+      out.stderr, /dealpha/,
+      `the error must recommend the command that fills the input: ${out.stderr}`
+    );
+  });
+});
