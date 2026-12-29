@@ -14,7 +14,7 @@ const version = require('../version');
  * @return {Array.<Array.<String>>} of name and version pairs
  */
 function packages(opts) {
-  return [
+  const resolved = [
     ['eoc', version.what],
     ['eo-maven-plugin', opts.parser],
     ['objectionary/home', opts.homeTag],
@@ -24,6 +24,10 @@ function packages(opts) {
         fs.readFileSync(path.resolve(__dirname, '../../jeo-version.txt'), 'utf8').trim()
     ]
   ];
+  if (opts.lints) {
+    resolved.push(['lints', opts.lints]);
+  }
+  return resolved;
 }
 
 /**
