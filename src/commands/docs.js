@@ -116,15 +116,16 @@ function convertMarkdownToHtml(html) {
     return link(href, title, text);
   };
   const codespan = renderer.codespan.bind(renderer);
+  const block = renderer.code.bind(renderer);
   // XSLT has already escaped description text once; decode one layer before
-  // Marked escapes the code span for HTML, preserving author-written entities.
-  renderer.codespan = (code) => codespan(
-    code.replace(/&(?:amp|lt|gt);/g, (entity) => ({
-      '&amp;': '&',
-      '&lt;': '<',
-      '&gt;': '>'
-    }[entity]))
-  );
+  // Marked escapes the code for HTML, preserving author-written entities.
+  const decoded = (code) => code.replace(/&(?:amp|lt|gt);/g, (entity) => ({
+    '&amp;': '&',
+    '&lt;': '<',
+    '&gt;': '>'
+  }[entity]));
+  renderer.codespan = (code) => codespan(decoded(code));
+  renderer.code = (code, language) => block(decoded(code), language);
   const converted_html = html.replace(
     regex,
     (match, opening_tag, content, closing_tag) =>
