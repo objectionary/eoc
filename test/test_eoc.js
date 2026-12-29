@@ -205,6 +205,34 @@ describe('eoc', () => {
 });
 
 describe('eoc', () => {
+  const path = require('path');
+  const {spawn} = require('child_process');
+  it('exits with the code of the signal that interrupted Maven', async function() {
+    if (process.platform === 'win32') {
+      this.skip();
+    }
+    const eoc = spawn(
+      process.execPath,
+      [
+        '-r', path.resolve(__dirname, 'stubs/waiting-mvnw.cjs'),
+        path.resolve(__dirname, '../src/eoc.js'),
+        '--batch', '--alone', '--parser=1.0-SNAPSHOT', 'parse'
+      ],
+      {stdio: ['ignore', 'pipe', 'ignore']}
+    );
+    let stdout = '';
+    eoc.stdout.on('data', (chunk) => {
+      stdout += chunk;
+      if (stdout.includes('started\n')) {
+        eoc.kill('SIGTERM');
+      }
+    });
+    const status = await new Promise((resolve) => eoc.once('exit', resolve));
+    assert.strictEqual(status, 143);
+  });
+});
+
+describe('eoc', () => {
   const fs = require('fs');
   const os = require('os');
   const path = require('path');
