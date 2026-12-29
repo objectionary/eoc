@@ -119,7 +119,7 @@ module.exports.flags = function(opts) {
     `-Deo.tag=${opts.homeTag ? opts.homeTag : opts.parser}`,
     opts.lints ? `-Deo.lintsVersion=${opts.lints}` : '',
     opts.verbose ? '--errors' : '',
-    opts.verbose ? '' : '--quiet',
+    opts.verbose || opts.debug ? '' : '--quiet',
     opts.debug ? '--debug' : '',
     opts.updateSnapshots ? '--update-snapshots' : '',
     `-Deo.sources=${sources}`,
