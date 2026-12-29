@@ -36,6 +36,16 @@ describe('java/test', () => {
       `expected -Dtest=org.eolang.TestEOapp*#works_fine, got: ${captured}`
     );
   });
+  it('rejects an explicitly empty --object instead of running every test', () => {
+    assert.throws(
+      () => test(
+        {stack: '64M', heap: '256M', sources: 'src', target: 'target', object: ''},
+        (args) => args
+      ),
+      /Invalid --object format/,
+      'an empty --object should be rejected'
+    );
+  });
   it('cannot accept an object with a single segment', () => {
     assert.throws(
       () => test(

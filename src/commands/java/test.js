@@ -21,7 +21,7 @@ module.exports = function(opts, maven = mvnw) {
     `-Dstack-size=${opts.stack}`,
     `-Dheap-size=${opts.heap}`,
   ];
-  if (opts.object) {
+  if (opts.object !== undefined) {
     const parts = opts.object.split('.');
     if (parts.length < 2 || parts.some((part) => part === '')) {
       throw new Error(
