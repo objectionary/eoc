@@ -9,19 +9,32 @@ const checked = new Map();
 const request = require('sync-request'),
 
   /**
-   * Load the latest version from GitHub releases.
+   * Load the latest version from Maven Central.
    * @param {function} fetch - HTTP call, defaults to sync-request
-   * @return {String} Latest version, for example '0.23.1'
+   * @return {String} Latest version, for example '0.23.1',
+   * or an empty string when Maven Central cannot be reached,
+   * so that the caller keeps the version the repository pins
    */
   version = module.exports = {
     value: '',
     get(fetch = request) {
       if (version.value === '') {
         const repo = 'org/eolang/eo-maven-plugin',
-          url = `https://repo.maven.apache.org/maven2/${repo}/maven-metadata.xml`,
+          url = `https://repo.maven.apache.org/maven2/${repo}/maven-metadata.xml`;
+        let res;
+        try {
           res = fetch('GET', url, {timeout: 100000, socketTimeout: 100000});
+        } catch (e) {
+          console.warn(colors.yellow(
+            `Cannot ask ${url} for the latest version (${e.message || e.code || 'unknown error'}), using the pinned one`
+          ));
+          return version.value;
+        }
         if (res.statusCode !== 200) {
-          throw new Error(`Invalid response status #${res.statusCode} from ${url}: ${res.body}`);
+          console.warn(colors.yellow(
+            `Cannot ask ${url} for the latest version (HTTP ${res.statusCode}), using the pinned one`
+          ));
+          return version.value;
         }
         const xml = new XMLParser({parseTagValue: false}).parse(res.body),
           versioning = xml && xml.metadata ? xml.metadata.versioning : undefined,
