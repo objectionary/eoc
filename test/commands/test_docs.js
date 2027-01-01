@@ -498,6 +498,26 @@ describe('docs', () => {
     assert(page.includes('<code>&amp;amp;</code>'), page);
     done();
   });
+  it('renders EO code blocks without double escaping', () => {
+    const xmir = path.join(parsed, 'code-block.xmir');
+    fs.writeFileSync(
+      xmir,
+      [
+        '<object>',
+        '  <comments><comment line="5">Use it like this:',
+        '',
+        '```',
+        '[args] &gt; app',
+        '  "&amp;lt;" &gt; escaped',
+        '```</comment></comments>',
+        '  <o name="app" line="7"/>',
+        '</object>',
+        '',
+      ].join('\n')
+    );
+    const html = generateDocs.createXmirHtmlBlock(xmir);
+    assert(html.includes('<pre><code>[args] &gt; app\n  &quot;&amp;lt;&quot; &gt; escaped\n</code></pre>'), html);
+  });
   /**
    * Tests that unsafe URL schemes in Markdown are rendered as plain text.
    * @param {Mocha.Done} done - Mocha callback signaling asynchronous completion
