@@ -7,9 +7,9 @@ require "language/node"
 class Eolang < Formula
   desc "Command-line Tool-Kit"
   homepage "https://github.com/objectionary/eoc"
-  url "https://github.com/objectionary/eoc/archive/refs/tags/0.37.1.tar.gz"
-  version "0.37.1"
-  sha256 "b1d5f4fe4c9d1c5c7f44751322b841db11151f55d2b72286a057dc440366efec"
+  url "https://github.com/objectionary/eoc/archive/refs/tags/0.39.0.tar.gz"
+  version "0.39.0"
+  sha256 "7cad2cb0a065ffb4c0550939fe47390174e7afb7a45c242215e6146534325616"
   license "MIT"
 
   depends_on "node"
