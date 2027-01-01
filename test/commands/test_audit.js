@@ -22,4 +22,12 @@ describe('audit', () => {
     });
     done();
   });
+  it('reports an explicitly configured lints version', () => {
+    const packages = audit.packages({parser: '0.63.6', homeTag: '0.63.6', lints: '0.6.2'});
+    assert.deepStrictEqual(packages.find(([name]) => name === 'lints'), ['lints', '0.6.2']);
+  });
+  it('does not invent a lints version without an override', () => {
+    const packages = audit.packages({parser: '0.63.6', homeTag: '0.63.6'});
+    assert(!packages.some(([name]) => name === 'lints'));
+  });
 });
