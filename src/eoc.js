@@ -487,7 +487,7 @@ if (require.main === module) {
       await program.parseAsync(process.argv);
     } catch (err) {
       console.error(err && err.message ? err.message : err);
-      process.exit(1);
+      process.exit(process.exitCode || 1);
     }
   })();
 }
