@@ -82,6 +82,23 @@ describe('eoc', () => {
     assert.strictEqual(runOutput(['--lints=0.0.42', 'clean']).status, 0);
     done();
   });
+  it('rejects a malformed --parser version, naming the option and the value', (done) => {
+    const result = runOutput(['--parser=1.0', 'clean']);
+    const stderr = result.stderr;
+    assert.notStrictEqual(result.status, 0);
+    assert(stderr.includes('--parser'), stderr);
+    assert(stderr.includes('1.0'), stderr);
+    assert(!stderr.includes('at '), stderr);
+    done();
+  });
+  it('accepts the --parser option with a valid semver', (done) => {
+    assert.strictEqual(runOutput(['--parser=0.59.0', 'clean']).status, 0);
+    done();
+  });
+  it('accepts the --parser option with a -SNAPSHOT suffix', (done) => {
+    assert.strictEqual(runOutput(['--parser=1.0-SNAPSHOT', 'clean']).status, 0);
+    done();
+  });
   it('reports a clean error when generate_comments gets an unsupported provider, instead of a raw stack trace', (done) => {
     const result = runOutput([
       'generate_comments',
