@@ -31,8 +31,8 @@ const {execFileSync} = require('child_process'),
    * @return {Promise<Array.<String>>}
    */
   eo2jsw = function(command, args) {
-    const lib = path.resolve(__dirname, '../node_modules/eo2js/src'),
-      bin = path.resolve(lib, 'eo2js.js'),
+    const bin = require.resolve('eo2js/src/eo2js.js'),
+      lib = path.dirname(bin),
       cmd = Array.isArray(command) ? command : [command];
     return new Promise((resolve, reject) => {
       try {
