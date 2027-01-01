@@ -68,6 +68,14 @@ describe('mvnw', () => {
       'Expected -Deo.lintsVersion=0.0.42 to be present in maven flags'
     );
   });
+  it('does not silence Maven when debug output is requested', () => {
+    const result = flags({sources: '.', target: 'target', debug: true});
+    assert.ok(result.includes('--debug'), 'Maven must be asked for debug output');
+    assert.ok(
+      !result.includes('--quiet'),
+      'with --quiet the progress line hides the debug output in a terminal'
+    );
+  });
   it('includes slf4j-simple timestamp flags', () => {
     const opts = {
       sources: '.',
