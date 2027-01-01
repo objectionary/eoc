@@ -6,12 +6,17 @@
 const assert = require('assert');
 
 describe('tinted-console', () => {
+  const mod = require('../src/tinted-console');
+  beforeEach(() => {
+    mod.levels.debug = false;
+    mod.levels.info = true;
+    mod.levels.warn = true;
+    mod.levels.error = true;
+  });
   it('allows console.warn without errors', () => {
-    require('../src/tinted-console');
     assert.doesNotThrow(() => console.warn('ok'));
   });
   it('leaves console.trace printing its stack', () => {
-    require('../src/tinted-console');
     const written = [];
     const original = process.stderr.write;
     process.stderr.write = (chunk) => {
@@ -34,16 +39,14 @@ describe('tinted-console', () => {
     );
   });
   it('refuses a level it does not know', () => {
-    const {enable} = require('../src/tinted-console');
     assert.throws(
-      () => enable('nope'),
+      () => mod.enable('nope'),
       /Unknown logging level: nope/,
       'an unknown level must be reported, not quietly ignored'
     );
   });
   it('enables the level it is given', () => {
-    const {enable} = require('../src/tinted-console');
-    assert.doesNotThrow(() => enable('debug'));
+    assert.doesNotThrow(() => mod.enable('debug'));
     const written = [];
     const original = process.stdout.write;
     process.stdout.write = (chunk) => {
@@ -59,5 +62,26 @@ describe('tinted-console', () => {
       written.join('').includes('hello from the test'),
       'an enabled level must print'
     );
+  });
+  it('enable("warn") enables warn and error but leaves debug unchanged', () => {
+    mod.enable('warn');
+    assert.strictEqual(mod.levels.debug, false);
+    assert.strictEqual(mod.levels.info, true);
+    assert.strictEqual(mod.levels.warn, true);
+    assert.strictEqual(mod.levels.error, true);
+  });
+  it('enable("error") enables only error and leaves others unchanged', () => {
+    mod.enable('error');
+    assert.strictEqual(mod.levels.debug, false);
+    assert.strictEqual(mod.levels.info, true);
+    assert.strictEqual(mod.levels.warn, true);
+    assert.strictEqual(mod.levels.error, true);
+  });
+  it('levels object is exported for inspection', () => {
+    assert.ok(mod.levels, 'levels must be exported');
+    assert.ok(mod.levels.debug !== undefined, 'levels.debug must exist');
+    assert.ok(mod.levels.info !== undefined, 'levels.info must exist');
+    assert.ok(mod.levels.warn !== undefined, 'levels.warn must exist');
+    assert.ok(mod.levels.error !== undefined, 'levels.error must exist');
   });
 });
